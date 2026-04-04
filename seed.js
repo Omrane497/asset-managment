@@ -1,9 +1,11 @@
-const mongoose = require('mongoose');
-require('dotenv').config();
+console.log("MONGODB_URI =", process.env.MONGODB_URI);
 
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/asset-management-dark')
-    .then(() => console.log('✅ Connected'))
-    .catch(err => { console.error('❌', err); process.exit(1); });
+const mongoose = require('mongoose');
+require('dotenv').config({ path: __dirname + '/.env' });
+
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log('✅ MongoDB Connected'))
+    .catch(err => console.error('❌ MongoDB Error:', err));
 
 const Asset = mongoose.model('Asset', new mongoose.Schema({
     name: String, assetId: { type: String, unique: true }, category: String,

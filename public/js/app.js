@@ -102,12 +102,14 @@ async function uploadImageAPI(file) {
 
 function renderCategories() {
     const grid = document.getElementById('categoriesGrid');
-    grid.innerHTML = categories.map(cat => {
+
+    // Map through actual categories
+    const categoriesHTML = categories.map(cat => {
         const count = assets.filter(a => a.category === cat.id).length;
         return `
         <div class="category-card category-${cat.id} ${selectedCategory === cat.id ? 'selected' : ''}"
              onclick="filterByCategory('${cat.id}')">
-            <div class="category-icon" style="background: ${cat.color}">
+            <div class="category-icon" style="background: ${cat.color || '#4f46e5'}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     ${getCategoryIcon(cat.id)}
                 </svg>
@@ -115,7 +117,10 @@ function renderCategories() {
             <div class="category-name">${cat.name}</div>
             <div class="category-count">${count} items</div>
         </div>`;
-    }).join('') + `
+    }).join('');
+
+    // Always add the "Add Category" card at the end
+    const addCategoryHTML = `
     <div class="category-card add-category-card" onclick="openCategoryModal()">
         <div class="category-icon" style="background: #6b7280">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -125,6 +130,8 @@ function renderCategories() {
         <div class="category-name">Add Category</div>
         <div class="category-count">Custom</div>
     </div>`;
+
+    grid.innerHTML = categoriesHTML + addCategoryHTML;
 }
 
 function getCategoryIcon(id) {
@@ -137,6 +144,28 @@ function getCategoryIcon(id) {
     };
     return icons[id] || '<circle cx="12" cy="12" r="10"/>';
 }
+
+//
+
+function openCategoryModal() {
+    const name = prompt("Enter category name");
+    if (!name) return;
+
+    // Generate a simple unique ID
+    const id = name.toLowerCase().replace(/\s+/g, '-');
+
+    // Add new category to array
+    const newCategory = {
+        id,
+        name,
+        color: '#4f46e5' // default color
+    };
+    categories.push(newCategory);
+
+    renderCategories(); // refresh UI
+}
+
+//
 
 function filterByCategory(id) {
     selectedCategory = id;
